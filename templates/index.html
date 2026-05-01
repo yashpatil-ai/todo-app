@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}My Tasks — TodoApp{% endblock %}
+
+{% block content %}
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card card text-white h-100" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ stats.total }}</div>
+        <div class="small opacity-75">Total Tasks</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card card text-white h-100" style="background:linear-gradient(135deg,#f093fb,#f5576c)">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ stats.pending }}</div>
+        <div class="small opacity-75">Pending</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card card text-white h-100" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ stats.completed }}</div>
+        <div class="small opacity-75">Completed</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card card text-white h-100" style="background:linear-gradient(135deg,#fa709a,#fee140)">
+      <div class="card-body">
+        <div class="fs-2 fw-bold">{{ stats.high }}</div>
+        <div class="small opacity-75">High Priority</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Search & Filters -->
+<div class="card border-0 shadow-sm rounded-3 mb-4 p-3">
+  <form method="GET" action="/">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <input type="text" name="q" class="form-control search-bar"
+               placeholder="&#128269; Search tasks..." value="{{ search_query }}">
+      </div>
+      <div class="col-md-2">
+        <select name="status" class="form-select filter-pill">
+          <option value="all"       {% if filter_status=='all' %}selected{% endif %}>All Status</option>
+          <option value="pending"   {% if filter_status=='pending' %}selected{% endif %}>Pending</option>
+          <option value="completed" {% if filter_status=='completed' %}selected{% endif %}>Completed</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="priority" class="form-select filter-pill">
+          <option value="all" {% if filter_priority=='all' %}selected{% endif %}>All Priority</option>
+          {% for p in priorities %}
+          <option value="{{ p }}" {% if filter_priority==p %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="category" class="form-select filter-pill">
+          <option value="all" {% if filter_category=='all' %}selected{% endif %}>All Category</option>
+          {% for c in categories %}
+          <option value="{{ c }}" {% if filter_category==c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-primary w-100 filter-pill">Filter</button>
+      </div>
+      <div class="col-md-1">
+        <a href="/" class="btn btn-outline-secondary w-100 filter-pill">Reset</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Toolbar -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <span class="text-muted small">Showing <strong>{{ todos|length }}</strong> task(s)</span>
+  {% if stats.completed > 0 %}
+  <a href="{{ url_for('clear_completed') }}" class="btn btn-outline-danger btn-sm rounded-pill"
+     onclick="return confirm('Clear all completed tasks?')">
+    <i class="bi bi-trash me-1"></i>Clear Completed
+  </a>
+  {% endif %}
+</div>
+
+<!-- Todo List -->
+{% if todos %}
+  <div class="row g-3">
+    {% for todo in todos %}
+    <div class="col-12">
+      <div class="todo-card card {{ 'completed' if todo.completed }}">
+        <div class="card-body">
+          <div class="d-flex align-items-start justify-content-between gap-3">
+
+            <!-- Left: Toggle checkbox -->
+            <div class="pt-1">
+              <a href="{{ url_for('toggle', todo_id=todo.id) }}" title="Toggle complete">
+                <i class="bi bi-{{ 'check-circle-fill text-success' if todo.completed else 'circle text-secondary' }} fs-5"></i>
+              </a>
+            </div>
+
+            <!-- Middle: Content -->
+            <div class="flex-grow-1">
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="todo-title fw-semibold fs-6">{{ todo.title }}</span>
+                <span class="badge priority-badge-{{ todo.priority }} px-2 py-1">
+                  {{ todo.priority }}
+                </span>
+                <span class="badge category-badge px-2 py-1">{{ todo.category }}</span>
+              </div>
+              {% if todo.description %}
+              <p class="text-muted small mb-1">{{ todo.description }}</p>
+              {% endif %}
+              <div class="d-flex flex-wrap gap-3 small text-muted">
+                <span><i class="bi bi-calendar3 me-1"></i>{{ todo.created_at }}</span>
+                {% if todo.due_date %}
+                <span><i class="bi bi-clock me-1"></i>Due: {{ todo.due_date }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Right: Actions -->
+            <div class="d-flex gap-2 flex-shrink-0">
+              <a href="{{ url_for('edit', todo_id=todo.id) }}"
+                 class="btn btn-outline-primary btn-action">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{{ url_for('delete', todo_id=todo.id) }}"
+                 class="btn btn-outline-danger btn-action"
+                 onclick="return confirm('Delete this task?')">
+                <i class="bi bi-trash"></i>
+              </a>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <i class="bi bi-inbox d-block mb-3"></i>
+    <h5>No tasks found</h5>
+    <p class="small">Try adjusting your filters or <a href="{{ url_for('add') }}">add a new task</a>.</p>
+  </div>
+{% endif %}
+
+{% endblock %}
